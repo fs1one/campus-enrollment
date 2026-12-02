@@ -1,0 +1,20 @@
+{
+  "tag": "scale500-tuned",
+  "concurrency": 300,
+  "students": 0,
+  "durationSec": null,
+  "requests": 0,
+  "ok": 0,
+  "accepted": 0,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 0,
+  "avgMs": 0,
+  "p50": 0,
+  "p95": 0,
+  "p99": 0,
+  "maxMs": 0,
+  "elapsedSec": 0
+}

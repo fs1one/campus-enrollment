@@ -1,0 +1,20 @@
+{
+  "tag": "scale500",
+  "concurrency": 500,
+  "students": 9999,
+  "durationSec": null,
+  "requests": 9999,
+  "ok": 0,
+  "accepted": 2850,
+  "conflict": 0,
+  "unavailable": 7149,
+  "errors": 0,
+  "other": {},
+  "qps": 202.8,
+  "avgMs": 2418.2,
+  "p50": 2540.3,
+  "p95": 3232.2,
+  "p99": 3658.4,
+  "maxMs": 4509.8,
+  "elapsedSec": 49.3
+}

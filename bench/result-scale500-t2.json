@@ -1,0 +1,20 @@
+{
+  "tag": "scale500-t2",
+  "concurrency": 300,
+  "students": 3000,
+  "durationSec": null,
+  "requests": 3000,
+  "ok": 0,
+  "accepted": 2563,
+  "conflict": 0,
+  "unavailable": 437,
+  "errors": 0,
+  "other": {},
+  "qps": 91.4,
+  "avgMs": 2922.2,
+  "p50": 2697,
+  "p95": 5425.1,
+  "p99": 6865.1,
+  "maxMs": 7229.5,
+  "elapsedSec": 32.83
+}
