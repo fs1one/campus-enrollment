@@ -134,8 +134,8 @@ public class BatchAdmissionService {
                 + commands.stream().map(c->"(?,?)").collect(Collectors.joining(","))+")",rs->{
             var ticket=new SelectionTicket(rs.getLong("section_id"),rs.getLong("ticket_no"),rs.getLong("student_id"),
                     SelectionOperation.valueOf(rs.getString("operation")),SelectionState.valueOf(rs.getString("state")),
-                    rs.getString("result_code"),rs.getInt("attempts"),rs.getLong("id"),rs.getObject("round_id",Long.class),
-                    rs.getTimestamp("accepted_at").toInstant());
+                    rs.getString("result_code"),rs.getString("result_detail"),rs.getInt("attempts"),rs.getLong("id"),
+                    rs.getObject("round_id",Long.class),rs.getTimestamp("accepted_at").toInstant());
             found.put(new Key(ticket.studentId(),rs.getString("request_key")),ticket);
         },parameters.toArray());
         return found;

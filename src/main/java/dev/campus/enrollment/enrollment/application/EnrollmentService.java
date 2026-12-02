@@ -1,6 +1,7 @@
 package dev.campus.enrollment.enrollment.application;
 
 import java.util.List;
+import java.util.Map;
 
 import dev.campus.enrollment.enrollment.dto.CatalogEntry;
 import dev.campus.enrollment.enrollment.dto.CandidateSection;
@@ -118,15 +119,21 @@ public class EnrollmentService {
                 return;
             }
             throw new EnrollmentProblem(HttpStatus.CONFLICT, "ALREADY_ENROLLED_IN_COURSE",
-                    "You are already enrolled in another section of this course.");
+                    "You are already enrolled in another section of this course.",
+                    Map.of("enrolledSectionId", existing.sectionId()));
         }
-        if (mapper.hasScheduleConflict(studentId, sectionId)) {
+        var conflict = mapper.findScheduleConflict(studentId, sectionId);
+        if (conflict != null) {
             throw new EnrollmentProblem(HttpStatus.CONFLICT, "SCHEDULE_CONFLICT",
-                    "This section overlaps with your current schedule.");
+                    "This section overlaps with your current schedule.",
+                    Map.of("conflictSectionId", conflict.sectionId(),
+                            "conflictCourse", conflict.courseCode() + " " + conflict.courseTitle(),
+                            "dayOfWeek", conflict.dayOfWeek(),
+                            "periods", conflict.startPeriod() + "-" + conflict.endPeriod()));
         }
         if (mapper.selectedCount(sectionId) > section.capacity()) {
             // Guard against drift: the reservation should have kept this within capacity.
-            throw new EnrollmentProblem(HttpStatus.CONFLICT, "SECTION_FULL", "This section is full.");
+            throw full(section, mapper.selectedCount(sectionId));
         }
         eligibility.checkEnrollment(studentId, sectionId);
         mapper.insert(studentId, sectionId);
@@ -142,14 +149,20 @@ public class EnrollmentService {
                 return;
             }
             throw new EnrollmentProblem(HttpStatus.CONFLICT, "ALREADY_ENROLLED_IN_COURSE",
-                    "You are already enrolled in another section of this course.");
+                    "You are already enrolled in another section of this course.",
+                    Map.of("enrolledSectionId", existing.sectionId()));
         }
-        if (mapper.hasScheduleConflict(studentId, sectionId)) {
+        var conflict = mapper.findScheduleConflict(studentId, sectionId);
+        if (conflict != null) {
             throw new EnrollmentProblem(HttpStatus.CONFLICT, "SCHEDULE_CONFLICT",
-                    "This section overlaps with your current schedule.");
+                    "This section overlaps with your current schedule.",
+                    Map.of("conflictSectionId", conflict.sectionId(),
+                            "conflictCourse", conflict.courseCode() + " " + conflict.courseTitle(),
+                            "dayOfWeek", conflict.dayOfWeek(),
+                            "periods", conflict.startPeriod() + "-" + conflict.endPeriod()));
         }
         if (mapper.countInSection(sectionId) >= section.capacity()) {
-            throw new EnrollmentProblem(HttpStatus.CONFLICT, "SECTION_FULL", "This section is full.");
+            throw full(section, mapper.countInSection(sectionId));
         }
         // The student lock serializes credit checks across different teaching-section queues.
         eligibility.checkEnrollment(studentId, sectionId);
@@ -177,15 +190,21 @@ public class EnrollmentService {
                 return;
             }
             throw new EnrollmentProblem(HttpStatus.CONFLICT, "ALREADY_ENROLLED_IN_COURSE",
-                    "You are already enrolled in another section of this course.");
+                    "You are already enrolled in another section of this course.",
+                    Map.of("enrolledSectionId", existing.sectionId()));
         }
-        if (mapper.hasScheduleConflict(studentId, sectionId)) {
+        var conflict = mapper.findScheduleConflict(studentId, sectionId);
+        if (conflict != null) {
             throw new EnrollmentProblem(HttpStatus.CONFLICT, "SCHEDULE_CONFLICT",
-                    "This section overlaps with your current schedule.");
+                    "This section overlaps with your current schedule.",
+                    Map.of("conflictSectionId", conflict.sectionId(),
+                            "conflictCourse", conflict.courseCode() + " " + conflict.courseTitle(),
+                            "dayOfWeek", conflict.dayOfWeek(),
+                            "periods", conflict.startPeriod() + "-" + conflict.endPeriod()));
         }
         // Atomic allocation: 1 = this caller holds the seat, 0 = somebody else took the last one.
         if (mapper.tryOccupy(sectionId) == 0) {
-            throw new EnrollmentProblem(HttpStatus.CONFLICT, "SECTION_FULL", "This section is full.");
+            throw full(section, mapper.selectedCount(sectionId));
         }
         eligibility.checkEnrollment(studentId, sectionId);
         mapper.insert(studentId, sectionId);
@@ -198,6 +217,14 @@ public class EnrollmentService {
             mapper.releaseSeat(sectionId); // keep selected_count aligned with enrollments
             mapper.incrementRosterVersion(studentId);
         }
+    }
+
+    /** 满额拒绝带上具体数字：学生看到的是「200 座已满」，不是一句「full」。 */
+    private static EnrollmentProblem full(Section section, int selected) {
+        return new EnrollmentProblem(HttpStatus.CONFLICT, "SECTION_FULL", "This section is full.",
+                Map.of("capacity", section.capacity(),
+                        "selected", selected,
+                        "remaining", Math.max(0, section.capacity() - selected)));
     }
 
     private Section lockStudentThenSection(long studentId, long sectionId) {

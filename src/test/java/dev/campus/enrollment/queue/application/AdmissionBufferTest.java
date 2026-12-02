@@ -27,7 +27,7 @@ class AdmissionBufferTest {
     @AfterEach void close(){if(buffer!=null)buffer.stop();metrics.close();}
     private AdmissionCommand command(String key){return new AdmissionCommand(1,101,SelectionOperation.ENROLL,key);}
     private BatchAdmissionService.Outcome success(){return new BatchAdmissionService.Outcome(
-            new SelectionTicket(101,1,1,SelectionOperation.ENROLL,SelectionState.PENDING,null,0,1,1L,Instant.now()),null);}
+            new SelectionTicket(101,1,1,SelectionOperation.ENROLL,SelectionState.PENDING,null,null,0,1,1L,Instant.now()),null);}
     private void failure(CompletableFuture<?> future,String code) {
         assertThatThrownBy(()->future.get(2,TimeUnit.SECONDS)).hasCauseInstanceOf(EnrollmentProblem.class)
                 .satisfies(error->assertThat(((EnrollmentProblem)error.getCause()).code()).isEqualTo(code));

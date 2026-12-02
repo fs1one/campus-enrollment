@@ -20,7 +20,8 @@ public interface SelectionQueueMapper {
     AdmissionState admissionState(@Param("sectionId") long sectionId);
 
     String TICKET_COLUMNS = "section_id AS sectionId, ticket_no AS ticketNo, student_id AS studentId, "
-            + "operation, state, result_code AS resultCode, attempts, id, round_id AS roundId, accepted_at AS acceptedAt";
+            + "operation, state, result_code AS resultCode, result_detail AS resultDetail, attempts, id, "
+            + "round_id AS roundId, accepted_at AS acceptedAt";
 
     // The no-op duplicate update acquires an exclusive lock on the per-section counter.
     @Insert("""
@@ -177,11 +178,13 @@ public interface SelectionQueueMapper {
     List<QueueHead> dueReservations(@Param("limit") int limit);
 
     @Update("""
-            UPDATE selection_requests SET state = #{state}, result_code = #{code}, attempts = attempts + 1,
+            UPDATE selection_requests SET state = #{state}, result_code = #{code}, result_detail = #{detail},
+                attempts = attempts + 1,
                 completed_at = CURRENT_TIMESTAMP(6)
             WHERE section_id = #{ticket.sectionId} AND ticket_no = #{ticket.ticketNo} AND state='PENDING'
             """)
-    int complete(@Param("ticket") SelectionTicket ticket, @Param("state") SelectionState state, @Param("code") String code);
+    int complete(@Param("ticket") SelectionTicket ticket, @Param("state") SelectionState state,
+            @Param("code") String code, @Param("detail") String detail);
 
     @Update("UPDATE selection_sequences SET head_ticket=head_ticket+1,pending_count=pending_count-1 "
             + "WHERE section_id=#{ticket.sectionId} AND head_ticket=#{ticket.ticketNo} AND pending_count>0")

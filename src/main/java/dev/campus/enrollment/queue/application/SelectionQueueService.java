@@ -35,11 +35,13 @@ public class SelectionQueueService {
     private final RoundService rounds;
     private final boolean twoPhase;
     private final io.micrometer.core.instrument.MeterRegistry meters;
+    private final com.fasterxml.jackson.databind.ObjectMapper objectMapper;
 
     public SelectionQueueService(SelectionQueueMapper queue, EnrollmentMapper students, EnrollmentService enrollment, RoundService rounds,
             @Value("${enrollment.queue.max-pending-per-section:1000}") int maxPendingPerSection,
             @Value("${enrollment.admission.two-phase:false}") boolean twoPhase,
-            io.micrometer.core.instrument.MeterRegistry meters) {
+            io.micrometer.core.instrument.MeterRegistry meters,
+            com.fasterxml.jackson.databind.ObjectMapper objectMapper) {
         if (maxPendingPerSection < 1) {
             throw new IllegalArgumentException("max-pending-per-section must be positive");
         }
@@ -50,6 +52,7 @@ public class SelectionQueueService {
         this.maxPendingPerSection = maxPendingPerSection;
         this.twoPhase = twoPhase;
         this.meters = meters;
+        this.objectMapper = objectMapper;
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -143,7 +146,7 @@ public class SelectionQueueService {
             }
         } catch (EnrollmentProblem rejection) {
             // All expected business refusals happen before any enrollment mutation.
-            finish(ticket, SelectionState.REJECTED, rejection.code());
+            finish(ticket, SelectionState.REJECTED, rejection.code(), detailJson(rejection));
             return true;
         } catch (DataAccessException error) {
             // NOWAIT applies only to the domain locks acquired before mutating an enrollment.
@@ -154,7 +157,7 @@ public class SelectionQueueService {
             return false;
         }
         // Commit the business mutation and its receipt together, or roll both back.
-        finish(ticket, SelectionState.SUCCEEDED, success);
+        finish(ticket, SelectionState.SUCCEEDED, success, null);
         return true;
     }
 
@@ -249,7 +252,7 @@ public class SelectionQueueService {
                 success = "DROPPED";
             }
         } catch (EnrollmentProblem rejection) {
-            finishAny(ticket, SelectionState.REJECTED, rejection.code());
+            finishAny(ticket, SelectionState.REJECTED, rejection.code(), detailJson(rejection));
             return true;
         } catch (DataAccessException error) {
             if (!isNowaitConflict(error)) {
@@ -258,20 +261,20 @@ public class SelectionQueueService {
             retryOrFailAny(ticket, "TEMPORARY_LOCK_RETRY_EXHAUSTED");
             return false;
         }
-        finishAny(ticket, SelectionState.SUCCEEDED, success);
+        finishAny(ticket, SelectionState.SUCCEEDED, success, null);
         return true;
     }
 
     private void retryOrFailAny(SelectionTicket ticket, String failureCode) {
         if (ticket.attempts() + 1 >= MAX_ATTEMPTS) {
-            finishAny(ticket, SelectionState.FAILED, failureCode);
+            finishAny(ticket, SelectionState.FAILED, failureCode, null);
         } else {
             queue.defer(ticket, 1 << ticket.attempts());
         }
     }
 
-    private void finishAny(SelectionTicket ticket, SelectionState state, String code) {
-        if (queue.complete(ticket, state, code) != 1)
+    private void finishAny(SelectionTicket ticket, SelectionState state, String code, String detail) {
+        if (queue.complete(ticket, state, code, detail) != 1)
             throw new IllegalStateException("Parallel ticket completion raced; rolling back");
         if (queue.advanceHeadAfterComplete(ticket.sectionId()) != 1)
             throw new IllegalStateException("Queue counter invariant violated; rolling back ticket completion");
@@ -279,14 +282,27 @@ public class SelectionQueueService {
 
     private void retryOrFail(SelectionTicket ticket, String failureCode) {
         if (ticket.attempts() + 1 >= MAX_ATTEMPTS) {
-            finish(ticket, SelectionState.FAILED, failureCode);
+            finish(ticket, SelectionState.FAILED, failureCode, null);
         } else {
             queue.defer(ticket, 1 << ticket.attempts());
         }
     }
 
-    private void finish(SelectionTicket ticket, SelectionState state, String code) {
-        if (queue.complete(ticket, state, code) != 1 || queue.advanceHead(ticket) != 1)
+    /** 把结构化拒绝原因序列化成 JSON；没有附加信息就存 null，不写空对象。 */
+    private String detailJson(EnrollmentProblem rejection) {
+        var detail = rejection.detail();
+        if (detail == null || detail.isEmpty()) {
+            return null;
+        }
+        try {
+            return objectMapper.writeValueAsString(detail);
+        } catch (Exception unableToSerialize) {
+            return null;
+        }
+    }
+
+    private void finish(SelectionTicket ticket, SelectionState state, String code, String detail) {
+        if (queue.complete(ticket, state, code, detail) != 1 || queue.advanceHead(ticket) != 1)
             throw new IllegalStateException("Queue head/counter invariant violated; rolling back ticket completion");
     }
 

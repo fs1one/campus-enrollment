@@ -125,6 +125,29 @@ public interface EnrollmentMapper {
             """)
     boolean hasScheduleConflict(@Param("studentId") long studentId, @Param("sectionId") long sectionId);
 
+    /** 冲突的具体来源：哪门课、星期几、第几节。给用户看的解释不是「冲突了」，而是「和数据库 A 班撞了周三 1-3 节」。 */
+    record ScheduleConflict(long sectionId, String courseCode, String courseTitle,
+                            int dayOfWeek, int startPeriod, int endPeriod) {}
+
+    @Select("""
+            SELECT e.section_id AS sectionId, c.code AS courseCode, c.title AS courseTitle,
+                   m.day_of_week AS dayOfWeek, m.start_period AS startPeriod, m.end_period AS endPeriod
+            FROM enrollments e
+            JOIN sections enrolled ON enrolled.id = e.section_id
+            JOIN courses c ON c.id = enrolled.course_id
+            JOIN sections target ON target.id = #{sectionId}
+            JOIN section_meetings m ON m.section_id = e.section_id
+            JOIN section_meetings tm ON tm.section_id = #{sectionId}
+            WHERE e.student_id = #{studentId}
+              AND enrolled.term_code = target.term_code
+              AND m.day_of_week = tm.day_of_week
+              AND tm.start_period < m.end_period
+              AND tm.end_period > m.start_period
+            ORDER BY m.day_of_week, m.start_period
+            LIMIT 1
+            """)
+    ScheduleConflict findScheduleConflict(@Param("studentId") long studentId, @Param("sectionId") long sectionId);
+
     @Select("SELECT COUNT(*) FROM enrollments WHERE section_id = #{sectionId}")
     int countInSection(@Param("sectionId") long sectionId);
 
