@@ -1,0 +1,19 @@
+{
+  "tag": "pess-c500",
+  "concurrency": 500,
+  "students": 1000,
+  "requests": 1000,
+  "ok": 0,
+  "accepted": 1000,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 853.1,
+  "avgMs": 543.7,
+  "p50": 515.9,
+  "p95": 878.5,
+  "p99": 942.3,
+  "maxMs": 954.6,
+  "elapsedSec": 1.17
+}

@@ -1,0 +1,20 @@
+{
+  "tag": "twophase-w5",
+  "concurrency": 500,
+  "students": 2000,
+  "durationSec": null,
+  "requests": 2000,
+  "ok": 0,
+  "accepted": 1351,
+  "conflict": 0,
+  "unavailable": 649,
+  "errors": 0,
+  "other": {},
+  "qps": 490.5,
+  "avgMs": 886.2,
+  "p50": 851.7,
+  "p95": 1471,
+  "p99": 1678.6,
+  "maxMs": 1866.5,
+  "elapsedSec": 4.08
+}

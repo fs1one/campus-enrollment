@@ -1,0 +1,19 @@
+{
+  "tag": "c500",
+  "concurrency": 500,
+  "students": 1000,
+  "requests": 1000,
+  "ok": 0,
+  "accepted": 1000,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 1656.1,
+  "avgMs": 264,
+  "p50": 251.8,
+  "p95": 415.3,
+  "p99": 442.9,
+  "maxMs": 444.4,
+  "elapsedSec": 0.6
+}

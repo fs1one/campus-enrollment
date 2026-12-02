@@ -1,0 +1,19 @@
+{
+  "tag": "cas-window4-512m-b",
+  "concurrency": 500,
+  "students": 1000,
+  "requests": 1000,
+  "ok": 0,
+  "accepted": 1000,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 372,
+  "avgMs": 1211.7,
+  "p50": 1167.1,
+  "p95": 2081.7,
+  "p99": 2158.6,
+  "maxMs": 2165,
+  "elapsedSec": 2.69
+}

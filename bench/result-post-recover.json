@@ -1,0 +1,20 @@
+{
+  "tag": "post-recover",
+  "concurrency": 100,
+  "students": 100,
+  "durationSec": null,
+  "requests": 100,
+  "ok": 0,
+  "accepted": 100,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 194.3,
+  "avgMs": 330.3,
+  "p50": 313.4,
+  "p95": 508.8,
+  "p99": 511.8,
+  "maxMs": 511.8,
+  "elapsedSec": 0.51
+}

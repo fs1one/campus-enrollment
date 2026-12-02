@@ -1,0 +1,19 @@
+{
+  "tag": "pess-hot-p4",
+  "concurrency": 500,
+  "students": 1000,
+  "requests": 1000,
+  "ok": 0,
+  "accepted": 1000,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 302.4,
+  "avgMs": 1510,
+  "p50": 1401.2,
+  "p95": 2581.9,
+  "p99": 2657.4,
+  "maxMs": 2680,
+  "elapsedSec": 3.31
+}

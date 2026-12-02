@@ -1,0 +1,20 @@
+{
+  "tag": "twophase-e",
+  "concurrency": 5,
+  "students": 5,
+  "durationSec": null,
+  "requests": 5,
+  "ok": 0,
+  "accepted": 5,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 28.7,
+  "avgMs": 170.7,
+  "p50": 173.8,
+  "p95": 173.9,
+  "p99": 173.9,
+  "maxMs": 173.9,
+  "elapsedSec": 0.17
+}

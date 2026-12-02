@@ -1,0 +1,20 @@
+{
+  "tag": "metrics-run",
+  "concurrency": 200,
+  "students": 500,
+  "durationSec": null,
+  "requests": 500,
+  "ok": 0,
+  "accepted": 470,
+  "conflict": 0,
+  "unavailable": 30,
+  "errors": 0,
+  "other": {},
+  "qps": 170,
+  "avgMs": 1075.6,
+  "p50": 923.2,
+  "p95": 2393.7,
+  "p99": 2507.6,
+  "maxMs": 2522.6,
+  "elapsedSec": 2.94
+}

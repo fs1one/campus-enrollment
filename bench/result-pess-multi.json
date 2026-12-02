@@ -1,0 +1,19 @@
+{
+  "tag": "pess-multi",
+  "concurrency": 500,
+  "students": 1000,
+  "requests": 1000,
+  "ok": 0,
+  "accepted": 1000,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 490.4,
+  "avgMs": 806.4,
+  "p50": 795.9,
+  "p95": 1313,
+  "p99": 1377.8,
+  "maxMs": 1387.3,
+  "elapsedSec": 2.04
+}

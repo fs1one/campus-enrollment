@@ -1,0 +1,20 @@
+{
+  "tag": "chaos-fill",
+  "concurrency": 2000,
+  "students": 2000,
+  "durationSec": null,
+  "requests": 2000,
+  "ok": 0,
+  "accepted": 2000,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 779.1,
+  "avgMs": 1704.6,
+  "p50": 1735.1,
+  "p95": 2324.9,
+  "p99": 2414.8,
+  "maxMs": 2436.2,
+  "elapsedSec": 2.57
+}

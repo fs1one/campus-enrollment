@@ -1,0 +1,19 @@
+{
+  "tag": "c500-drain",
+  "concurrency": 500,
+  "students": 1000,
+  "requests": 1000,
+  "ok": 0,
+  "accepted": 1000,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 1383.3,
+  "avgMs": 307.7,
+  "p50": 302.2,
+  "p95": 465.5,
+  "p99": 483.2,
+  "maxMs": 506.6,
+  "elapsedSec": 0.72
+}

@@ -1,0 +1,19 @@
+{
+  "tag": "pess-serial-2g",
+  "concurrency": 500,
+  "students": 1000,
+  "requests": 1000,
+  "ok": 0,
+  "accepted": 1000,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 668.8,
+  "avgMs": 678.2,
+  "p50": 631.7,
+  "p95": 1118.8,
+  "p99": 1178.4,
+  "maxMs": 1186.9,
+  "elapsedSec": 1.5
+}

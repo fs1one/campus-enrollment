@@ -1,0 +1,19 @@
+{
+  "tag": "cas-hot",
+  "concurrency": 500,
+  "students": 1000,
+  "requests": 1000,
+  "ok": 0,
+  "accepted": 1000,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 653.6,
+  "avgMs": 687.9,
+  "p50": 666.9,
+  "p95": 1149.4,
+  "p99": 1190.1,
+  "maxMs": 1195.6,
+  "elapsedSec": 1.53
+}

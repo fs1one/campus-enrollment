@@ -1,0 +1,20 @@
+{
+  "tag": "curve2-100",
+  "concurrency": 100,
+  "students": 2000,
+  "durationSec": null,
+  "requests": 2000,
+  "ok": 0,
+  "accepted": 2000,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 357.3,
+  "avgMs": 271.3,
+  "p50": 268.1,
+  "p95": 460.1,
+  "p99": 519.2,
+  "maxMs": 635.9,
+  "elapsedSec": 5.6
+}

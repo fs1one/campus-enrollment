@@ -1,0 +1,19 @@
+{
+  "tag": "cas-multi",
+  "concurrency": 500,
+  "students": 1000,
+  "requests": 1000,
+  "ok": 0,
+  "accepted": 1000,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 542.9,
+  "avgMs": 761.1,
+  "p50": 732.5,
+  "p95": 1287,
+  "p99": 1343,
+  "maxMs": 1347.8,
+  "elapsedSec": 1.84
+}

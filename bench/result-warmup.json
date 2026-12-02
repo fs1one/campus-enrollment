@@ -1,0 +1,19 @@
+{
+  "tag": "warmup",
+  "concurrency": 20,
+  "students": 100,
+  "requests": 100,
+  "ok": 0,
+  "accepted": 100,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 293.2,
+  "avgMs": 64.8,
+  "p50": 65.4,
+  "p95": 81.4,
+  "p99": 83.5,
+  "maxMs": 83.5,
+  "elapsedSec": 0.34
+}

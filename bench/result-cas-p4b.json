@@ -1,0 +1,19 @@
+{
+  "tag": "cas-p4b",
+  "concurrency": 500,
+  "students": 1000,
+  "requests": 1000,
+  "ok": 0,
+  "accepted": 1000,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 272.9,
+  "avgMs": 1706.2,
+  "p50": 1602.3,
+  "p95": 2916,
+  "p99": 2994.8,
+  "maxMs": 3008.7,
+  "elapsedSec": 3.66
+}

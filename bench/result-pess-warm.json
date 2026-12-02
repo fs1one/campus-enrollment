@@ -1,0 +1,19 @@
+{
+  "tag": "pess-warm",
+  "concurrency": 500,
+  "students": 1000,
+  "requests": 1000,
+  "ok": 0,
+  "accepted": 1000,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 440.7,
+  "avgMs": 1024.7,
+  "p50": 1018.7,
+  "p95": 1644.9,
+  "p99": 1772.9,
+  "maxMs": 1797.5,
+  "elapsedSec": 2.27
+}

@@ -1,0 +1,20 @@
+{
+  "tag": "twophase-c",
+  "concurrency": 10,
+  "students": 10,
+  "durationSec": null,
+  "requests": 10,
+  "ok": 0,
+  "accepted": 10,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 57.2,
+  "avgMs": 154.1,
+  "p50": 171.3,
+  "p95": 173.6,
+  "p99": 173.6,
+  "maxMs": 173.6,
+  "elapsedSec": 0.17
+}

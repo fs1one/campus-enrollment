@@ -1,0 +1,19 @@
+{
+  "tag": "cas-hot-p4",
+  "concurrency": 500,
+  "students": 1000,
+  "requests": 1000,
+  "ok": 0,
+  "accepted": 1000,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 230.9,
+  "avgMs": 1983.3,
+  "p50": 1908.7,
+  "p95": 3314.7,
+  "p99": 3436,
+  "maxMs": 3452.5,
+  "elapsedSec": 4.33
+}

@@ -1,0 +1,19 @@
+{
+  "tag": "pess-hot-serial3",
+  "concurrency": 500,
+  "students": 1000,
+  "requests": 1000,
+  "ok": 0,
+  "accepted": 1000,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 485.6,
+  "avgMs": 916.7,
+  "p50": 858.3,
+  "p95": 1522.6,
+  "p99": 1578.7,
+  "maxMs": 1585.1,
+  "elapsedSec": 2.06
+}

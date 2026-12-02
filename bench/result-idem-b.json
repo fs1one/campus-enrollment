@@ -1,0 +1,20 @@
+{
+  "tag": "idem-b",
+  "concurrency": 1,
+  "students": 1,
+  "durationSec": null,
+  "requests": 1,
+  "ok": 1,
+  "accepted": 0,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 25.1,
+  "avgMs": 39.7,
+  "p50": 39.7,
+  "p95": 39.7,
+  "p99": 39.7,
+  "maxMs": 39.7,
+  "elapsedSec": 0.04
+}

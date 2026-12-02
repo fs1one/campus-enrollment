@@ -4,6 +4,9 @@ const BASE = process.env.BASE || 'http://127.0.0.1:8080';
 const CONCURRENCY = Number(process.env.CONCURRENCY || 100);
 const STUDENTS = Number(process.env.STUDENTS || 1000);
 const SECTION = Number(process.env.SECTION || 999);
+const SECTIONS = (process.env.SECTIONS || String(SECTION)).split(',').map((s) => Number(s.trim())).filter(Boolean);
+/** >0 时进入稳态模式：固定并发持续压测 DURATION 秒，而不是打完一批就停。 */
+const DURATION = Number(process.env.DURATION || 0);
 const STUDENT_BASE = Number(process.env.STUDENT_BASE || 10001);
 const TAG = process.env.TAG || 'run';
 
@@ -41,11 +44,12 @@ async function login(studentId) {
   return { jar, csrf: csrf2, studentId, username };
 }
 
-async function enroll(sess, seq) {
+async function enroll(sess, seq, sectionOverride) {
+  const sectionId = sectionOverride || SECTIONS[(sess.studentId - STUDENT_BASE) % SECTIONS.length];
   const t0 = performance.now();
   let status = 0, error = null;
   try {
-    const res = await fetch(`${BASE}/api/students/${sess.studentId}/enrollments/${SECTION}`, {
+    const res = await fetch(`${BASE}/api/students/${sess.studentId}/enrollments/${sectionId}`, {
       method: 'PUT',
       headers: { [sess.csrf.headerName]: sess.csrf.token, 'Idempotency-Key': `${TAG}-${sess.studentId}-${seq}`, cookie: sess.jar.header() },
     });
@@ -77,7 +81,7 @@ async function main() {
       } catch (e) { loginErrors.push(STUDENT_BASE + i); }
     }
   }
-  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, 20) }, loginWorker));
+  await Promise.all(Array.from({ length: Math.min(Math.max(CONCURRENCY, 20), 100) }, loginWorker));
   const tLogin = performance.now() - t0;
   console.log(`[bench] 登录完成 ${sessions.length}/${STUDENTS}，失败 ${loginErrors.length}，用时 ${(tLogin / 1000).toFixed(1)}s`);
 
@@ -86,6 +90,18 @@ async function main() {
   let cursor = 0;
   const t1 = performance.now();
   async function loadWorker(w) {
+    if (DURATION > 0) {
+      // 稳态模式：学生池轮转 + 教学班轮转，持续打满 DURATION 秒
+      const deadline = t1 + DURATION * 1000;
+      while (performance.now() < deadline) {
+        const i = cursor++ % sessions.length;
+        const r = await enroll(sessions[i], w, SECTIONS[cursor % SECTIONS.length]);
+        lat.push(r.ms);
+        const key = r.error ? 'ERR' : String(r.status);
+        statusCount[key] = (statusCount[key] || 0) + 1;
+      }
+      return;
+    }
     while (true) {
       const i = cursor++;
       if (i >= sessions.length) return;
@@ -104,7 +120,8 @@ async function main() {
   const result = {
     tag: TAG,
     concurrency: CONCURRENCY,
-    students: STUDENTS,
+    students: sessions.length,
+    durationSec: DURATION || null,
     requests: total,
     ok: statusCount['200'] || 0,
     accepted: statusCount['202'] || 0,
@@ -112,12 +129,12 @@ async function main() {
     unavailable: statusCount['503'] || 0,
     errors: statusCount['ERR'] || 0,
     other: Object.fromEntries(Object.entries(statusCount).filter(([k]) => !['200', '202', '409', '503', 'ERR'].includes(k))),
-    qps: Number((total / (elapsed / 1000)).toFixed(1)),
-    avgMs: Number((sum / total).toFixed(1)),
+    qps: elapsed > 0 ? Number((total / (elapsed / 1000)).toFixed(1)) : 0,
+    avgMs: total ? Number((sum / total).toFixed(1)) : 0,
     p50: Number(pct(lat, 50).toFixed(1)),
     p95: Number(pct(lat, 95).toFixed(1)),
     p99: Number(pct(lat, 99).toFixed(1)),
-    maxMs: Number(lat[lat.length - 1].toFixed(1)),
+    maxMs: lat.length ? Number(lat[lat.length - 1].toFixed(1)) : 0,
     elapsedSec: Number((elapsed / 1000).toFixed(2)),
   };
   console.log(JSON.stringify(result, null, 2));

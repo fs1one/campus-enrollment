@@ -1,0 +1,20 @@
+{
+  "tag": "twophase-2000",
+  "concurrency": 500,
+  "students": 2000,
+  "durationSec": null,
+  "requests": 2000,
+  "ok": 0,
+  "accepted": 1265,
+  "conflict": 0,
+  "unavailable": 735,
+  "errors": 0,
+  "other": {},
+  "qps": 550.4,
+  "avgMs": 812.3,
+  "p50": 781.7,
+  "p95": 1436.5,
+  "p99": 1654.7,
+  "maxMs": 1671.5,
+  "elapsedSec": 3.63
+}

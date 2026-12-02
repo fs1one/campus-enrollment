@@ -1,0 +1,20 @@
+{
+  "tag": "twophase-b",
+  "concurrency": 5,
+  "students": 5,
+  "durationSec": null,
+  "requests": 5,
+  "ok": 0,
+  "accepted": 5,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 31.1,
+  "avgMs": 158.1,
+  "p50": 159.6,
+  "p95": 160,
+  "p99": 160,
+  "maxMs": 160,
+  "elapsedSec": 0.16
+}

@@ -1,0 +1,19 @@
+{
+  "tag": "cas-c500",
+  "concurrency": 500,
+  "students": 1000,
+  "requests": 1000,
+  "ok": 0,
+  "accepted": 1000,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 667.7,
+  "avgMs": 659.2,
+  "p50": 582.5,
+  "p95": 1087.2,
+  "p99": 1104,
+  "maxMs": 1108.2,
+  "elapsedSec": 1.5
+}

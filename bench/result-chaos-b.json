@@ -1,0 +1,20 @@
+{
+  "tag": "chaos-b",
+  "concurrency": 500,
+  "students": 500,
+  "durationSec": null,
+  "requests": 500,
+  "ok": 0,
+  "accepted": 500,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 516.3,
+  "avgMs": 657.1,
+  "p50": 681.3,
+  "p95": 938.5,
+  "p99": 946.3,
+  "maxMs": 947.6,
+  "elapsedSec": 0.97
+}

@@ -1,0 +1,19 @@
+{
+  "tag": "cas-warm",
+  "concurrency": 500,
+  "students": 1000,
+  "requests": 1000,
+  "ok": 0,
+  "accepted": 1000,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 294.6,
+  "avgMs": 1562.7,
+  "p50": 1463.8,
+  "p95": 2640.7,
+  "p99": 2724.1,
+  "maxMs": 2734.3,
+  "elapsedSec": 3.39
+}

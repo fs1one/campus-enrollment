@@ -1,0 +1,20 @@
+{
+  "tag": "steady2-100",
+  "concurrency": 100,
+  "students": 9999,
+  "durationSec": null,
+  "requests": 9999,
+  "ok": 0,
+  "accepted": 9958,
+  "conflict": 0,
+  "unavailable": 41,
+  "errors": 0,
+  "other": {},
+  "qps": 100,
+  "avgMs": 990.4,
+  "p50": 970.4,
+  "p95": 1704.7,
+  "p99": 2024.8,
+  "maxMs": 2665.4,
+  "elapsedSec": 99.97
+}

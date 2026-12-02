@@ -1,0 +1,19 @@
+{
+  "tag": "cas-window4-2g",
+  "concurrency": 500,
+  "students": 1000,
+  "requests": 1000,
+  "ok": 0,
+  "accepted": 1000,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {},
+  "qps": 829.3,
+  "avgMs": 546.1,
+  "p50": 514.7,
+  "p95": 885.6,
+  "p99": 923.1,
+  "maxMs": 929.5,
+  "elapsedSec": 1.21
+}
