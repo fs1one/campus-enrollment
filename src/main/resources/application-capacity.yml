@@ -1,0 +1,66 @@
+# Capacity candidate, not a certificate that this hardware handles 100,000 users.
+server:
+  address: 0.0.0.0
+  tomcat:
+    mbeanregistry:
+      enabled: true
+    threads:
+      max: 160
+      min-spare: 16
+    max-connections: 8192
+    accept-count: 512
+    keep-alive-timeout: 15s
+  shutdown: graceful
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  datasource:
+    hikari:
+      maximum-pool-size: 24
+      minimum-idle: 8
+      connection-timeout: 1500
+  data:
+    redis:
+      host: ${ENROLLMENT_REDIS_HOST:127.0.0.1}
+      port: ${ENROLLMENT_REDIS_PORT:6379}
+      password: ${ENROLLMENT_REDIS_PASSWORD:}
+      connect-timeout: 1s
+      timeout: 1s
+enrollment:
+  session:
+    store: redis
+  redis:
+    command-latency:
+      enabled: ${ENROLLMENT_REDIS_COMMAND_LATENCY_ENABLED:false}
+  admission:
+    capacity: 4096
+    writers: 2
+    batch-size: 256
+    flush-ms: 10
+    max-wait-ms: 2000
+  queue:
+    max-pending-per-section: 100000
+    worker-threads: 6
+    batch-size: 64
+    batch-budget-ms: 50
+    poll-ms: 20
+    full-section-batch-enabled: true
+    full-section-batch-size: 128
+  read:
+    max-concurrent: 12
+    # Status polling is one indexed lookup per batch. Keep it from consuming
+    # the permits held by the multi-query student page refresh.
+    status-max-concurrent: 8
+    cache-enabled: true
+  client:
+    poll-seconds: 5
+management:
+  health:
+    redis:
+      enabled: true
+  metrics:
+    distribution:
+      percentiles:
+        "[http.server.requests]": [0.5, 0.95, 0.99]
+        "[lettuce.command.firstresponse]": [0.5, 0.95, 0.99]
+        "[lettuce.command.completion]": [0.5, 0.95, 0.99]

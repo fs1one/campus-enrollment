@@ -1,0 +1,28 @@
+# 构建产物
+target/
+*.class
+
+# 备份与临时文件
+*.bak
+*.orig
+*.rej
+
+# 日志（压测原始结果 result-*.json 要保留，是证据）
+*.log
+*.out
+*.err
+bench/gc-*.log
+bench/app-*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# 系统
+Thumbs.db
+desktop.ini
+.DS_Store

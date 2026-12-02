@@ -1,0 +1,59 @@
+server:
+  address: 127.0.0.1
+  servlet:
+    session:
+      timeout: 2h
+      cookie:
+        http-only: true
+        same-site: lax
+  tomcat:
+    threads:
+      max: 120
+    accept-count: 100
+    connection-timeout: 5s
+spring:
+  session:
+    jdbc:
+      initialize-schema: never
+  jackson:
+    time-zone: UTC
+  datasource:
+    url: ${ENROLLMENT_DB_URL:jdbc:mysql://127.0.0.1:3307/enrollment}
+    username: ${ENROLLMENT_DB_USER:enrollment}
+    password: ${ENROLLMENT_DB_PASSWORD:enrollment-local}
+    hikari:
+      maximum-pool-size: 20
+      connection-timeout: 3000
+      connection-init-sql: SET SESSION innodb_lock_wait_timeout = 3
+      data-source-properties:
+        connectTimeout: 3000
+        socketTimeout: 5000
+        # TIMESTAMP values and database clock comparisons must use the same instant
+        # even when a Windows JVM and a database container have different time zones.
+        connectionTimeZone: UTC
+        forceConnectionTimeZoneToSession: true
+        preserveInstants: true
+management:
+  health:
+    redis:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+  endpoint:
+    health:
+      show-details: never
+enrollment:
+  # pessimistic = SELECT ... FOR UPDATE on the section row (default, original behaviour)
+  # cas         = atomic UPDATE ... WHERE selected_count < capacity
+  strategy: ${ENROLLMENT_STRATEGY:pessimistic}
+  admission:
+    capacity: 2048
+    writers: 2
+    batch-size: 128
+    flush-ms: 3
+    max-wait-ms: 2000
+  queue:
+    batch-size: 16
+    batch-budget-ms: 40
