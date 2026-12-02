@@ -1,0 +1,20 @@
+{
+  "tag": "shard8",
+  "concurrency": 300,
+  "students": 3000,
+  "durationSec": null,
+  "requests": 3000,
+  "ok": 0,
+  "accepted": 2717,
+  "conflict": 0,
+  "unavailable": 283,
+  "errors": 0,
+  "other": {},
+  "qps": 162.5,
+  "avgMs": 1747.8,
+  "p50": 1972.2,
+  "p95": 2076.2,
+  "p99": 2099.4,
+  "maxMs": 2129.3,
+  "elapsedSec": 18.47
+}
