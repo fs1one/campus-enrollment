@@ -1,11 +1,13 @@
 package dev.campus.enrollment.policy.infrastructure;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 import dev.campus.enrollment.policy.dto.PolicyModels.AcademicProfile;
+import dev.campus.enrollment.policy.rule.RuleContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -17,6 +19,48 @@ public class PolicyRepository {
     private final JdbcTemplate db;
 
     public PolicyRepository(JdbcTemplate db) { this.db = db; }
+
+    /**
+     * 一次读齐规则引擎需要的全部输入：目标课程、先修要求、已修成绩、本学期在修课程。
+     * <p>
+     * 规则实现因此是纯函数，不需要自己查库——规则数量增长时不会变成 N 次数据库往返。
+     * 返回 {@code null} 表示教学班不存在。
+     */
+    public RuleContext ruleContext(long studentId, long sectionId) {
+        var target = db.queryForList("SELECT course_id, term_code FROM sections WHERE id = ?", sectionId);
+        if (target.isEmpty()) {
+            return null;
+        }
+        long courseId = ((Number) target.get(0).get("course_id")).longValue();
+        String termCode = String.valueOf(target.get(0).get("term_code"));
+
+        var prerequisites = db.query("""
+                SELECT p.prerequisite_course_id AS courseId, c.code AS courseCode, c.title AS courseTitle,
+                       p.min_grade AS minGrade, p.allow_concurrent AS allowConcurrent
+                FROM course_prerequisites p
+                JOIN courses c ON c.id = p.prerequisite_course_id
+                WHERE p.course_id = ?
+                ORDER BY p.prerequisite_course_id
+                """, (rs, rowNum) -> new RuleContext.Prerequisite(
+                rs.getLong("courseId"), rs.getString("courseCode"), rs.getString("courseTitle"),
+                rs.getObject("minGrade") == null ? null : rs.getDouble("minGrade"),
+                rs.getBoolean("allowConcurrent")), courseId);
+
+        // 只收有分数的记录：null 分数（在修未出分）由 currentTermCourses 单独判断。
+        var completed = new HashMap<Long, Double>();
+        db.query("SELECT course_id, grade FROM course_grades WHERE student_id = ? AND grade IS NOT NULL",
+                rs -> {
+                    completed.put(rs.getLong("course_id"), rs.getDouble("grade"));
+                }, studentId);
+
+        var currentTerm = db.queryForList("""
+                SELECT DISTINCT s.course_id
+                FROM enrollments e JOIN sections s ON s.id = e.section_id
+                WHERE e.student_id = ? AND s.term_code = ?
+                """, Long.class, studentId, termCode);
+
+        return new RuleContext(studentId, sectionId, courseId, termCode, completed, currentTerm, prerequisites);
+    }
 
     public AcademicProfile profile(long studentId) {
         return db.query("SELECT major_code,admission_year FROM students WHERE id=?",
