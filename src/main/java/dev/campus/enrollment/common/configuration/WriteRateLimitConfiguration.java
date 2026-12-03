@@ -1,7 +1,7 @@
 package dev.campus.enrollment.common.configuration;
 
 import java.time.Duration;
-import java.util.List;
+
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -15,8 +15,8 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.core.script.DefaultRedisScript;
-import org.springframework.data.redis.core.script.RedisScript;
+
+
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -35,17 +35,12 @@ public class WriteRateLimitConfiguration implements WebMvcConfigurer {
     private static final String ENROLL_PATH = "^/api/students/\\d+/enrollments/\\d+$";
     private static final String CHECKED = WriteRateLimitConfiguration.class.getName() + ".checked";
 
-    /** 原子地自增并在首次写入时设置过期，避免 INCR 成功而 EXPIRE 失败导致 key 永不过期。 */
-    private static final RedisScript<Long> INCR_WITH_TTL = new DefaultRedisScript<>(
-            "local current = redis.call('INCR', KEYS[1]) "
-                    + "if current == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end "
-                    + "return current",
-            Long.class);
 
     private final boolean enabled;
     private final int studentPerMinute;
     private final int ipPerMinute;
     private final int windowSeconds;
+    private final dev.campus.enrollment.common.ratelimit.RateLimitAlgorithm algorithm;
     private final Cache<String, AtomicInteger> fallbackCounters;
     private final ObjectProvider<StringRedisTemplate> redisProvider;
     private final ObjectMapper json;
@@ -56,6 +51,7 @@ public class WriteRateLimitConfiguration implements WebMvcConfigurer {
             @Value("${enrollment.rate-limit.student-per-minute:30}") int studentPerMinute,
             @Value("${enrollment.rate-limit.ip-per-minute:0}") int ipPerMinute,
             @Value("${enrollment.rate-limit.window-seconds:60}") int windowSeconds,
+            @Value("${enrollment.rate-limit.algorithm:token-bucket}") String algorithm,
             ObjectProvider<StringRedisTemplate> redisProvider,
             ObjectMapper json, MeterRegistry metrics) {
         if (studentPerMinute < 1 || studentPerMinute > 10000) throw new IllegalArgumentException("Invalid student rate limit");
@@ -65,6 +61,7 @@ public class WriteRateLimitConfiguration implements WebMvcConfigurer {
         this.studentPerMinute = studentPerMinute;
         this.ipPerMinute = ipPerMinute;
         this.windowSeconds = windowSeconds;
+        this.algorithm = dev.campus.enrollment.common.ratelimit.RateLimitAlgorithm.parse(algorithm);
         this.redisProvider = redisProvider;
         this.json = json;
         this.metrics = metrics;
@@ -93,13 +90,13 @@ public class WriteRateLimitConfiguration implements WebMvcConfigurer {
                 request.setAttribute(CHECKED, Boolean.TRUE);
 
                 String student = studentOf(request.getRequestURI());
-                if (student != null && exceeds("enroll:rate:student:" + student, studentPerMinute)) {
+                if (student != null && !allow("enroll:rate:student:" + student, studentPerMinute)) {
                     metrics.counter("enrollment.rate.limited", "scope", "student").increment();
                     reject(response, "STUDENT_RATE_LIMITED", "选课提交过于频繁，请稍后再试",
                             "scope", "student", "limitPerMinute", studentPerMinute);
                     return false;
                 }
-                if (ipPerMinute > 0 && exceeds("enroll:rate:ip:" + clientIp(request), ipPerMinute)) {
+                if (ipPerMinute > 0 && !allow("enroll:rate:ip:" + clientIp(request), ipPerMinute)) {
                     metrics.counter("enrollment.rate.limited", "scope", "ip").increment();
                     reject(response, "IP_RATE_LIMITED", "该来源提交过于频繁，请稍后再试",
                             "scope", "ip", "limitPerMinute", ipPerMinute);
@@ -114,20 +111,21 @@ public class WriteRateLimitConfiguration implements WebMvcConfigurer {
      * 优先用 Redis 保证跨实例一致；Redis 不可用时退回本地计数。
      * 本地计数在多实例下会放宽配额，但比"Redis 挂了就完全放开"更安全，且会打指标告警。
      */
-    private boolean exceeds(String key, int limit) {
+    private boolean allow(String key, int limit) {
         if (limit <= 0) {
-            return false;
+            return true;
         }
         StringRedisTemplate redis = redisProvider.getIfAvailable();
         if (redis != null) {
             try {
-                Long current = redis.execute(INCR_WITH_TTL, List.of(key), String.valueOf(windowSeconds));
-                return current != null && current > limit;
+                return new dev.campus.enrollment.common.ratelimit.RedisRateLimiter(redis)
+                        .tryAcquire(key, limit, windowSeconds * 1000L, algorithm);
             } catch (RuntimeException unavailable) {
                 metrics.counter("enrollment.rate.redis.fallback").increment();
             }
         }
-        return fallbackCounters.get(key, ignored -> new AtomicInteger()).incrementAndGet() > limit;
+        // Redis 不可用时退回本地固定窗口：多实例下配额会放宽，但比完全放开安全。
+        return fallbackCounters.get(key, ignored -> new AtomicInteger()).incrementAndGet() <= limit;
     }
 
     private void reject(HttpServletResponse response, String code, String message, Object... detail)

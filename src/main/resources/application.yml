@@ -54,6 +54,8 @@ enrollment:
     student-per-minute: ${RATE_LIMIT_STUDENT:30}
     ip-per-minute: ${RATE_LIMIT_IP:0}
     window-seconds: ${RATE_LIMIT_WINDOW:60}
+    # token-bucket（默认，允许突发）| sliding-window（时间轴精确）| fixed-window（最省，有边界缺陷）
+    algorithm: ${RATE_LIMIT_ALGORITHM:token-bucket}
   # pessimistic = SELECT ... FOR UPDATE on the section row (default, original behaviour)
   # cas         = atomic UPDATE ... WHERE selected_count < capacity
   strategy: ${ENROLLMENT_STRATEGY:pessimistic}
