@@ -45,6 +45,11 @@ management:
     health:
       show-details: never
 enrollment:
+  # 写限流：同一学生 / 同一 IP 每分钟的选课提交配额（进程内 Caffeine 计数）
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    student-per-minute: ${RATE_LIMIT_STUDENT:30}
+    ip-per-minute: ${RATE_LIMIT_IP:300}
   # pessimistic = SELECT ... FOR UPDATE on the section row (default, original behaviour)
   # cas         = atomic UPDATE ... WHERE selected_count < capacity
   strategy: ${ENROLLMENT_STRATEGY:pessimistic}
