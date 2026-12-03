@@ -45,11 +45,15 @@ management:
     health:
       show-details: never
 enrollment:
-  # 写限流：同一学生 / 同一 IP 每分钟的选课提交配额（进程内 Caffeine 计数）
+  # 写限流：同一学生每分钟的选课提交配额
+  # 计数走 Redis（跨实例共享），Redis 不可用时退回本地 Caffeine 计数
+  # IP 维度默认关闭：学校场景几万学生共享 NAT 出口，按 IP 限流会误杀正常请求，
+  # 按来源限速属于网关/反向代理职责（见 MULTI-INSTANCE.md）
   rate-limit:
     enabled: ${RATE_LIMIT_ENABLED:true}
     student-per-minute: ${RATE_LIMIT_STUDENT:30}
-    ip-per-minute: ${RATE_LIMIT_IP:300}
+    ip-per-minute: ${RATE_LIMIT_IP:0}
+    window-seconds: ${RATE_LIMIT_WINDOW:60}
   # pessimistic = SELECT ... FOR UPDATE on the section row (default, original behaviour)
   # cas         = atomic UPDATE ... WHERE selected_count < capacity
   strategy: ${ENROLLMENT_STRATEGY:pessimistic}

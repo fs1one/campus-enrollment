@@ -1,5 +1,8 @@
 // 限流验证：同一学生连续提交 N 次，看第几次开始 429
-const BASE = process.env.BASE || 'http://127.0.0.1:8080';
+const BASES = (process.env.BASES || process.env.BASE || 'http://127.0.0.1:8080')
+  .split(',').map((s) => s.trim()).filter(Boolean);
+let baseCursor = 0;
+const nextBase = () => BASES[baseCursor++ % BASES.length];
 const STUDENT = process.env.STUDENT || '10001';
 const SECTION = process.env.SECTION || '2502';
 const TIMES = Number(process.env.TIMES || 40);
@@ -16,12 +19,12 @@ async function main() {
   };
   const cookie = () => Object.entries(jar).map(([k, v]) => `${k}=${v}`).join('; ');
 
-  let res = await fetch(`${BASE}/api/auth/csrf`, { headers: { cookie: cookie() } });
+  let res = await fetch(`${nextBase()}/api/auth/csrf`, { headers: { cookie: cookie() } });
   put(res);
   let csrf = await res.json();
 
   const user = 'bench' + String(STUDENT - 10000).padStart(4, '0');
-  res = await fetch(`${BASE}/api/auth/login`, {
+  res = await fetch(`${nextBase()}/api/auth/login`, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded', [csrf.headerName]: csrf.token, cookie: cookie() },
     body: new URLSearchParams({ username: user, password: 'demo123' }),
@@ -29,14 +32,14 @@ async function main() {
   });
   put(res);
   await res.text();
-  res = await fetch(`${BASE}/api/auth/csrf`, { headers: { cookie: cookie() } });
+  res = await fetch(`${nextBase()}/api/auth/csrf`, { headers: { cookie: cookie() } });
   put(res);
   csrf = await res.json();
 
   let firstLimit = -1;
   const counts = {};
   for (let i = 1; i <= TIMES; i++) {
-    res = await fetch(`${BASE}/api/students/${STUDENT}/enrollments/${SECTION}`, {
+    res = await fetch(`${nextBase()}/api/students/${STUDENT}/enrollments/${SECTION}`, {
       method: 'PUT',
       headers: { [csrf.headerName]: csrf.token, 'Idempotency-Key': `rate-${STUDENT}-${i}`, cookie: cookie() },
     });
