@@ -2,6 +2,7 @@ package dev.campus.enrollment.common.configuration;
 
 import java.time.Duration;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -39,10 +40,33 @@ public class ReadCapacityConfiguration implements WebMvcConfigurer {
         metrics.gauge("enrollment.read.status.inflight",statusPermits,s->statusLimit-s.availablePermits());
     }
 
-    @Bean CacheManager cacheManager(@Value("${enrollment.read.cache-enabled:false}") boolean enabled) {
+    @Bean CacheManager cacheManager(@Value("${enrollment.read.cache-enabled:false}") boolean enabled,
+            @Value("${enrollment.read.cache-ttl-ms:500}") long ttlMs,
+            @Value("${enrollment.read.cache-jitter-ratio:0.2}") double jitterRatio) {
         if(!enabled)return new NoOpCacheManager();
+        if(ttlMs<1 || ttlMs>3600_000)throw new IllegalArgumentException("Invalid cache TTL");
+        if(jitterRatio<0 || jitterRatio>0.9)throw new IllegalArgumentException("Invalid cache jitter ratio");
         var manager=new CaffeineCacheManager("catalog","rounds");
-        manager.setCaffeine(Caffeine.newBuilder().maximumSize(1000).expireAfterWrite(Duration.ofMillis(500)).recordStats());
+        manager.setCaffeine(Caffeine.newBuilder()
+                .maximumSize(1000)
+                .recordStats()
+                // 统一 TTL 会让同一波写入的 key 在同一毫秒集体失效，请求一起打到 MySQL（缓存雪崩）。
+                // 给每个条目加 ±jitter 的随机抖动，把过期时刻摊开。
+                .expireAfter(new com.github.benmanes.caffeine.cache.Expiry<Object,Object>() {
+                    private long ttlWithJitter() {
+                        double factor = 1 + (java.util.concurrent.ThreadLocalRandom.current().nextDouble() * 2 - 1) * jitterRatio;
+                        return Math.max(1, (long) (TimeUnit.MILLISECONDS.toNanos(ttlMs) * factor));
+                    }
+                    @Override public long expireAfterCreate(Object key, Object value, long currentTime) {
+                        return ttlWithJitter();
+                    }
+                    @Override public long expireAfterUpdate(Object key, Object value, long currentTime, long currentDuration) {
+                        return ttlWithJitter();
+                    }
+                    @Override public long expireAfterRead(Object key, Object value, long currentTime, long currentDuration) {
+                        return currentDuration;
+                    }
+                }));
         return manager;
     }
 
