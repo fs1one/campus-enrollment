@@ -1,0 +1,22 @@
+{
+  "tag": "multi-2inst",
+  "concurrency": 300,
+  "students": 3000,
+  "durationSec": null,
+  "requests": 3000,
+  "ok": 0,
+  "accepted": 600,
+  "conflict": 0,
+  "unavailable": 0,
+  "errors": 0,
+  "other": {
+    "429": 2400
+  },
+  "qps": 845.4,
+  "avgMs": 346.5,
+  "p50": 142.5,
+  "p95": 1599.5,
+  "p99": 1981.7,
+  "maxMs": 2241.3,
+  "elapsedSec": 3.55
+}
